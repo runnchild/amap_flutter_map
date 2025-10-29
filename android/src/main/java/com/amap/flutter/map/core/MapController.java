@@ -16,6 +16,13 @@ import com.amap.api.maps.model.LatLng;
 import com.amap.api.maps.model.LatLngBounds;
 import com.amap.api.maps.model.MyLocationStyle;
 import com.amap.api.maps.model.Poi;
+import com.amap.api.services.core.AMapException;
+import com.amap.api.services.geocoder.GeocodeResult;
+import com.amap.api.services.geocoder.GeocodeSearch;
+import com.amap.api.services.geocoder.RegeocodeResult;
+import com.amap.api.services.geocoder.RegeocodeQuery;
+import com.amap.api.services.core.LatLonPoint;
+import com.amap.api.maps.model.LatLng;
 import com.amap.flutter.map.MyMethodCallHandler;
 import com.amap.flutter.map.utils.Const;
 import com.amap.flutter.map.utils.ConvertUtil;
@@ -53,6 +60,8 @@ public class MapController
     private static final String CLASS_NAME = "MapController";
 
     private boolean mapLoaded = false;
+
+    private GeocodeSearch geocoderSearch;
 
     public MapController(MethodChannel methodChannel, TextureMapView mapView) {
         this.methodChannel = methodChannel;
@@ -143,6 +152,39 @@ public class MapController
                 if (null != amap) {
                     amap.removecache();
                     result.success(null);
+                }
+            case Const.METHOD_MAP_GET_ADDRESS_FROM_LOCATION:
+                try {
+                    final MethodChannel.Result _result = result;
+                    if (geocoderSearch == null) {
+                        geocoderSearch = new GeocodeSearch(mapView.getContext());
+                    }
+
+                    geocoderSearch.setOnGeocodeSearchListener(new GeocodeSearch.OnGeocodeSearchListener() {
+                        @Override
+                        public void onRegeocodeSearched(RegeocodeResult regeocodeResult, int i) {
+                            //解析result获取地址描述信息
+                            if (i == 1000 && null != regeocodeResult) {
+                                String address = regeocodeResult.getRegeocodeAddress().getFormatAddress();
+                                _result.success(address);
+                            } else {
+                                _result.error("" + i, "获取地址失败", null);
+                            }
+                        }
+
+                        @Override
+                        public void onGeocodeSearched(GeocodeResult geocodeResult, int i) {
+
+                        }
+                    });
+
+                    LatLng latLng = ConvertUtil.toLatLng(call.argument("latLng"));
+                    LatLonPoint latLonPoint = new LatLonPoint(latLng.latitude, latLng.longitude);
+                    // 第一个参数表示一个Latlng，第二参数表示范围多少米，第三个参数表示是火系坐标系还是GPS原生坐标系
+                    RegeocodeQuery query = new RegeocodeQuery(latLonPoint, 200, GeocodeSearch.AMAP);
+                    geocoderSearch.getFromLocationAsyn(query);
+                } catch (AMapException e) {
+                    throw new RuntimeException(e);
                 }
                 break;
             default:
@@ -368,6 +410,4 @@ public class MapController
     public void setInitialPolygons(Object polygonsObject) {
         //不实现
     }
-
-
 }

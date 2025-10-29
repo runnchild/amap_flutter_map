@@ -17,6 +17,9 @@ rootProject.allprojects {
         google()
         jcenter()
         mavenCentral()
+        flatDir {
+            dirs 'libs'
+        }
     }
 }
 
@@ -32,9 +35,16 @@ android {
     lintOptions {
         disable 'InvalidPackage'
     }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
 }
 
 dependencies {
-    implementation'com.amap.api:3dmap:10.0.600'
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+//    implementation 'com.amap.api:search:9.7.4'
 }
 

@@ -266,6 +266,15 @@ class MethodChannelAMapFlutterMap implements AMapFlutterPlatform {
         .invokeMethod<String>('map#satelliteImageApprovalNumber');
   }
 
+  Future<String?> getAddressFromLocation({
+    required int mapId,
+    required LatLng latLng,
+  }) {
+    return channel(mapId).invokeMethod<String>('map#getAddressFromLocation', <String, dynamic>{
+      'latLng': latLng.toJson(),
+    });
+  }
+
   Future<void> clearDisk({
     required int mapId,
   }) {

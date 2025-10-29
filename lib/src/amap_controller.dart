@@ -134,6 +134,11 @@ class AMapController {
   Future<String?> getSatelliteImageApprovalNumber() {
     return _methodChannel.getSatelliteImageApprovalNumber(mapId: mapId);
   }
+  
+  /// 根据传入的经纬度获取地址信息
+  Future<String?> getAddressFromLocation(LatLng latLng) {
+    return _methodChannel.getAddressFromLocation(latLng:latLng, mapId: mapId);
+  }
 
   /// 清空缓存
   Future<void> clearDisk() {
